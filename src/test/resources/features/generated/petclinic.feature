@@ -15,7 +15,7 @@
       | 1       |
       | 2       |
 
-  Scenario Outline: Retrieve a non-existing owner by ID
+  Scenario Outline: Retrieve a non-existent owner by ID
     When the client requests GET /owners/<ownerId>
     Then the response status code is 404
     And the response contains error message "Owner not found"
@@ -27,7 +27,7 @@
 
   Scenario Outline: Create a new owner with valid data
     When the client creates an owner with:
-      | firstName | lastName | address       | city      | telephone  |
+      | firstName | lastName | address       | city       | telephone   |
       | <firstName> | <lastName> | <address> | <city> | <telephone> |
     Then the response status code is 201
     And the response contains owner with firstName <firstName> and lastName <lastName>
@@ -35,7 +35,7 @@
     Examples:
       | firstName | lastName | address          | city       | telephone  |
       | John      | Doe      | 123 Elm Street   | Springfield| 1234567890 |
-      | Jane      | Smith    | 456 Oak Avenue   | Shelbyville| 0987654321 |
+      | Jane      | Smith    | 456 Oak Avenue   | Metropolis | 0987654321 |
 
   Scenario Outline: Create a new owner with missing required fields
     When the client creates an owner with:
@@ -45,26 +45,26 @@
     And the response contains validation error for <field>
 
     Examples:
-      | firstName | lastName | address | city | telephone | field      |
-      |           | Doe      | 123 Elm Street | Springfield | 1234567890 | firstName  |
-      | John      |          | 123 Elm Street | Springfield | 1234567890 | lastName   |
-      | John      | Doe      |               | Springfield | 1234567890 | address    |
-      | John      | Doe      | 123 Elm Street |            | 1234567890 | city       |
-      | John      | Doe      | 123 Elm Street | Springfield |           | telephone  |
+      | firstName | lastName | address | city | telephone | field     |
+      |           | Doe      | 123 Elm Street | Springfield | 1234567890 | firstName |
+      | John      |          | 123 Elm Street | Springfield | 1234567890 | lastName  |
+      | John      | Doe      |               | Springfield | 1234567890 | address   |
+      | John      | Doe      | 123 Elm Street |            | 1234567890 | city      |
+      | John      | Doe      | 123 Elm Street | Springfield |           | telephone |
 
   Scenario Outline: Update an existing owner with valid data
     Given an owner exists with id <ownerId>
     When the client updates owner with id <ownerId> with:
-      | firstName | lastName | address       | city      | telephone  |
+      | firstName | lastName | address       | city       | telephone   |
       | <firstName> | <lastName> | <address> | <city> | <telephone> |
     Then the response status code is 200
     And the response contains owner with firstName <firstName> and lastName <lastName>
 
     Examples:
-      | ownerId | firstName | lastName | address         | city       | telephone  |
-      | 1       | Alice     | Cooper   | 789 Pine Road   | CapitalCity| 5551234567 |
+      | ownerId | firstName | lastName | address          | city       | telephone  |
+      | 1       | Alice     | Wonderland | 789 Maple Road  | Gotham     | 1112223333 |
 
-  Scenario Outline: Update a non-existing owner
+  Scenario Outline: Update a non-existent owner
     When the client updates owner with id <ownerId> with:
       | firstName | lastName | address | city | telephone |
       | John      | Doe      | 123 Elm Street | Springfield | 1234567890 |
@@ -84,7 +84,7 @@
       | ownerId |
       | 1       |
 
-  Scenario Outline: Delete a non-existing owner
+  Scenario Outline: Delete a non-existent owner
     When the client deletes owner with id <ownerId>
     Then the response status code is 404
     And the response contains error message "Owner not found"
@@ -105,7 +105,7 @@
       | 1     |
       | 2     |
 
-  Scenario Outline: Retrieve a non-existing pet by ID
+  Scenario Outline: Retrieve a non-existent pet by ID
     When the client requests GET /pets/<petId>
     Then the response status code is 404
     And the response contains error message "Pet not found"
@@ -117,46 +117,46 @@
 
   Scenario Outline: Create a new pet with valid data
     When the client creates a pet with:
-      | name    | birthDate  | typeId | ownerId |
-      | <name>  | <birthDate>| <typeId>| <ownerId> |
+      | name   | birthDate  | typeId | ownerId |
+      | <name> | <birthDate>| <typeId>| <ownerId>|
     Then the response status code is 201
     And the response contains pet with id >= 1
 
     Examples:
       | name    | birthDate  | typeId | ownerId |
       | Buddy   | 2015-06-01 | 1      | 1       |
-      | Max     | 2018-09-15 | 2      | 2       |
+      | Whiskers| 2018-12-12 | 2      | 2       |
 
   Scenario Outline: Create a new pet with missing or invalid fields
     When the client creates a pet with:
-      | name    | birthDate  | typeId | ownerId |
-      | <name>  | <birthDate>| <typeId>| <ownerId> |
+      | name   | birthDate  | typeId | ownerId |
+      | <name> | <birthDate>| <typeId>| <ownerId>|
     Then the response status code is 400
     And the response contains validation error for <field>
 
     Examples:
-      | name  | birthDate | typeId | ownerId | field    |
-      |       | 2015-06-01| 1      | 1       | name     |
-      | Buddy |           | 1      | 1       | birthDate|
-      | Buddy | 2015-06-01|         | 1       | typeId   |
-      | Buddy | 2015-06-01| 1      |         | ownerId  |
+      | name  | birthDate  | typeId | ownerId | field    |
+      |       | 2015-06-01 | 1      | 1       | name     |
+      | Buddy |            | 1      | 1       | birthDate|
+      | Buddy | 2015-06-01 |        | 1       | typeId   |
+      | Buddy | 2015-06-01 | 1      |         | ownerId  |
 
   Scenario Outline: Update an existing pet with valid data
     Given a pet exists with id <petId>
     When the client updates pet with id <petId> with:
-      | name    | birthDate  | typeId | ownerId |
-      | <name>  | <birthDate>| <typeId>| <ownerId> |
+      | name   | birthDate  | typeId | ownerId |
+      | <name> | <birthDate>| <typeId>| <ownerId>|
     Then the response status code is 200
     And the response contains pet with id <petId>
 
     Examples:
       | petId | name    | birthDate  | typeId | ownerId |
-      | 1     | Rocky   | 2016-07-20 | 1      | 1       |
+      | 1     | Rex     | 2016-07-07 | 1      | 1       |
 
-  Scenario Outline: Update a non-existing pet
+  Scenario Outline: Update a non-existent pet
     When the client updates pet with id <petId> with:
-      | name  | birthDate | typeId | ownerId |
-      | Max   | 2018-09-15| 2      | 2       |
+      | name   | birthDate  | typeId | ownerId |
+      | Rex    | 2016-07-07 | 1      | 1       |
     Then the response status code is 404
     And the response contains error message "Pet not found"
 
@@ -173,7 +173,7 @@
       | petId |
       | 1     |
 
-  Scenario Outline: Delete a non-existing pet
+  Scenario Outline: Delete a non-existent pet
     When the client deletes pet with id <petId>
     Then the response status code is 404
     And the response contains error message "Pet not found"
@@ -194,7 +194,7 @@
       | 1       |
       | 2       |
 
-  Scenario Outline: Retrieve a non-existing visit by ID
+  Scenario Outline: Retrieve a non-existent visit by ID
     When the client requests GET /visits/<visitId>
     Then the response status code is 404
     And the response contains error message "Visit not found"
@@ -207,44 +207,44 @@
   Scenario Outline: Create a new visit with valid data
     When the client creates a visit with:
       | petId | visitDate  | description       |
-      | <petId> | <visitDate> | <description>  |
+      | <petId> | <visitDate> | <description>   |
     Then the response status code is 201
     And the response contains visit with id >= 1
 
     Examples:
-      | petId | visitDate  | description          |
-      | 1     | 2023-01-01 | Annual checkup       |
-      | 2     | 2023-06-15 | Vaccination          |
+      | petId | visitDate  | description         |
+      | 1     | 2023-01-01 | Annual checkup      |
+      | 2     | 2023-06-15 | Vaccination         |
 
   Scenario Outline: Create a new visit with missing or invalid fields
     When the client creates a visit with:
       | petId | visitDate  | description       |
-      | <petId> | <visitDate> | <description>  |
+      | <petId> | <visitDate> | <description>   |
     Then the response status code is 400
     And the response contains validation error for <field>
 
     Examples:
-      | petId | visitDate | description | field       |
-      |       | 2023-01-01| Checkup     | petId       |
-      | 1     |           | Checkup     | visitDate   |
-      | 1     | 2023-01-01|             | description |
+      | petId | visitDate  | description | field       |
+      |       | 2023-01-01 | Checkup     | petId       |
+      | 1     |            | Checkup     | visitDate   |
+      | 1     | 2023-01-01 |             | description |
 
   Scenario Outline: Update an existing visit with valid data
     Given a visit exists with id <visitId>
     When the client updates visit with id <visitId> with:
       | petId | visitDate  | description       |
-      | <petId> | <visitDate> | <description>  |
+      | <petId> | <visitDate> | <description>   |
     Then the response status code is 200
     And the response contains visit with id <visitId>
 
     Examples:
-      | visitId | petId | visitDate  | description        |
-      | 1       | 1     | 2023-02-01 | Follow-up visit    |
+      | visitId | petId | visitDate  | description     |
+      | 1       | 1     | 2023-02-02 | Follow-up check |
 
-  Scenario Outline: Update a non-existing visit
+  Scenario Outline: Update a non-existent visit
     When the client updates visit with id <visitId> with:
       | petId | visitDate  | description       |
-      | 1     | 2023-02-01 | Follow-up visit   |
+      | 1     | 2023-02-02 | Follow-up check   |
     Then the response status code is 404
     And the response contains error message "Visit not found"
 
@@ -261,7 +261,7 @@
       | visitId |
       | 1       |
 
-  Scenario Outline: Delete a non-existing visit
+  Scenario Outline: Delete a non-existent visit
     When the client deletes visit with id <visitId>
     Then the response status code is 404
     And the response contains error message "Visit not found"
