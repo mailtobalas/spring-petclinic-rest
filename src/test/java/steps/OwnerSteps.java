@@ -7,23 +7,22 @@ import io.restassured.response.Response;
 import static org.junit.jupiter.api.Assertions.*;
 import client.PetApiClient;
 
-public class PetRetrievalSteps {
+public class RetrievePetByIdSteps {
 
     private static final PetApiClient petApiClient = new PetApiClient();
     private Response response;
     private String petId;
 
     @Given("a pet exists with ID {string}")
-    public void a_pet_exists_with_id(String id) {
-        // Since we cannot verify or create pet in production code,
-        // this step assumes the pet exists with the given ID.
-        // The actual petId to be replaced in test execution or test data.
-        this.petId = id;
+    public void a_pet_exists_with_id(String petId) {
+        // Since no details on how to ensure pet existence are provided,
+        // we only store the petId for use in the GET request.
+        this.petId = petId;
     }
 
     @When("I send a GET request to retrieve the pet by ID {string}")
-    public void i_send_a_get_request_to_retrieve_the_pet_by_id(String id) {
-        response = petApiClient.getPetById(id);
+    public void i_send_a_get_request_to_retrieve_the_pet_by_id(String petId) {
+        response = petApiClient.getPetById(petId);
     }
 
     @Then("the response status code should be 200")
@@ -33,7 +32,7 @@ public class PetRetrievalSteps {
 
     @Then("the response should contain the pet details")
     public void the_response_should_contain_the_pet_details() {
-        // We cannot invent response fields, so just verify response body is not empty
+        // Since no response fields are specified, only assert that the body is not empty
         assertNotNull(response.getBody(), "Response body should not be null");
         assertFalse(response.getBody().asString().isEmpty(), "Response body should not be empty");
     }
