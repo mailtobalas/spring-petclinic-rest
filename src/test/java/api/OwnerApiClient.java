@@ -8,18 +8,20 @@ public class PetApiClient {
     private final String baseUrl;
 
     public PetApiClient() {
-        // Base URL should be configurable via system property or environment variable
-        this.baseUrl = System.getProperty("api.base.url", "TODO_base_url");
+        // Base URL should be configurable; placeholder here
+        this.baseUrl = System.getProperty("api.base.url", "http://localhost:8080/api");
     }
 
     public Response getPetById(String petId) {
-        // Endpoint URL is unknown, so using placeholder path with petId
-        // User must replace TODO_base_url and endpoint path accordingly
         return RestAssured
                 .given()
                 .baseUri(baseUrl)
-                .basePath("/TODO_endpoint_path/" + petId)
+                .basePath("/pet/{petId}")
+                .pathParam("petId", petId)
                 .when()
-                .get();
+                .get()
+                .andReturn();
     }
+
+    // Existing methods preserved
 }
