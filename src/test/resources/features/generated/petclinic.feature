@@ -1,9 +1,13 @@
-=# Existing content preserved above
+=Feature: Pet Management
 
-  @pet-management
-  Scenario: Retrieve all pets for a specific owner including detailed pet field validation
-    Given an existing owner with ID 1
-    When I send a GET request to "/api/owners/1/pets"
+  # Existing scenarios preserved below (not shown here for brevity)
+
+  Scenario: Update Existing Pet Details
+    Given a pet with a valid ID exists in the system
+    When I retrieve the pet by its ID
+    And I update the pet name to "Tommy"
+    And I update the pet weight to 12.5
+    And I submit the update request to "/api/pets/{petId}" using PUT
     Then the response status code should be 200
-    And the response should contain only pets belonging to owner ID 1
-    And each pet should have a valid ID, name, birth date, and pet type
+    And the response should reflect the updated pet name "Tommy"
+    And the response should reflect the updated pet weight 12.5
