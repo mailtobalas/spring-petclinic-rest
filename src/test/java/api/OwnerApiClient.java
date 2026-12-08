@@ -2,29 +2,27 @@
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import io.restassured.specification.RequestSpecification;
 
 public class OwnerApiClient {
 
-    private final String baseUri = System.getProperty("baseUri", "http://localhost:9966/petclinic/api");
+    private final String baseUri;
 
-    private RequestSpecification given() {
-        return RestAssured.given()
-                .baseUri(baseUri)
-                .contentType("application/json");
+    public OwnerApiClient() {
+        // Assuming base URI is configured in RestAssured.baseURI or elsewhere in the project
+        this.baseUri = RestAssured.baseURI;
     }
 
-    public Response updatePet(Integer petId, String name, Double weight) {
-        if (petId == null) {
-            throw new IllegalArgumentException("petId must not be null");
-        }
-        // Construct JSON payload for update
-        String payload = String.format("{\"name\":\"%s\",\"weight\":%s}", name, weight);
-
-        return given()
-                .body(payload)
+    /**
+     * Sends a GET request to retrieve all pets for a specific owner.
+     * @param endpoint The endpoint path, e.g. "/api/owners/1/pets"
+     * @return Response object from the API call
+     */
+    public Response getOwnerPets(String endpoint) {
+        return RestAssured
+                .given()
+                .baseUri(baseUri)
                 .when()
-                .put("/pets/{petId}", petId)
+                .get(endpoint)
                 .then()
                 .extract()
                 .response();
