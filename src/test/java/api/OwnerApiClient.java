@@ -1,4 +1,4 @@
-// Existing imports and package declaration preserved
+package api;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -7,9 +7,7 @@ public class OwnerApiClient {
 
     private static final String BASE_PATH = "/api/owners";
 
-    // Existing methods preserved
-
-    public Response getPetsByOwnerId(int ownerId) {
+    public Response getOwnerPets(int ownerId) {
         return RestAssured
                 .given()
                 .basePath(BASE_PATH + "/" + ownerId + "/pets")
@@ -19,4 +17,6 @@ public class OwnerApiClient {
                 .extract()
                 .response();
     }
+
+    // Existing methods preserved below (not shown here)
 }
