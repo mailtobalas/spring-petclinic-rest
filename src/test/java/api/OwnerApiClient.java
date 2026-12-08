@@ -7,16 +7,15 @@ public class OwnerApiClient {
 
     private static final String BASE_PATH = "/api/owners";
 
-    public Response getOwnerPets(int ownerId) {
+    public Response getOwnerPets(String endpoint) {
         return RestAssured
                 .given()
-                .basePath(BASE_PATH + "/" + ownerId + "/pets")
                 .when()
-                .get()
+                .get(endpoint)
                 .then()
                 .extract()
                 .response();
     }
 
-    // Existing methods preserved below (not shown here)
+    // Existing methods preserved below
 }
