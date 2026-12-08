@@ -5,33 +5,65 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
 import io.restassured.response.Response;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Assertions;
+
+import java.util.List;
+import java.util.Map;
 
 public class OwnerSteps {
 
     private final OwnerApiClient ownerApiClient = new OwnerApiClient();
     private Response response;
-    private Integer existingPetId;
+    private int ownerId;
 
-    @Given("a pet with a valid ID exists in the system")
-    public void a_pet_with_a_valid_id_exists_in_the_system() {
-        // This step assumes a pet exists; the actual pet ID must be set externally or retrieved.
-        // Since no pet creation or retrieval step is provided, this is a placeholder.
-        // The existingPetId must be set before update.
-        // For demonstration, we leave existingPetId null to indicate missing info.
-        existingPetId = null; // Missing pet ID - cannot invent
+    @Given("an existing owner with ID {int}")
+    public void an_existing_owner_with_id(Integer id) {
+        this.ownerId = id;
+        // Precondition assumes owner exists; no creation here.
     }
 
-    @When("I update the pet's details with name {string} and weight {double}")
-    public void i_update_the_pet_s_details_with_name_and_weight(String name, Double weight) {
-        if (existingPetId == null) {
-            throw new IllegalStateException("Pet ID is not set. Cannot perform update without a valid pet ID.");
-        }
-        response = ownerApiClient.updatePet(existingPetId, name, weight);
+    @When("I send a GET request to {string}")
+    public void i_send_a_get_request_to(String endpoint) {
+        // Replace {ownerId} placeholder if present
+        String resolvedEndpoint = endpoint.replace("{ownerId}", String.valueOf(ownerId));
+        response = ownerApiClient.getOwnerPets(resolvedEndpoint);
     }
 
     @Then("the response status code should be {int}")
     public void the_response_status_code_should_be(Integer expectedStatusCode) {
-        assertEquals(expectedStatusCode.intValue(), response.getStatusCode());
+        Assertions.assertEquals(expectedStatusCode.intValue(), response.getStatusCode(),
+                "Unexpected status code");
+    }
+
+    @Then("the response should contain pets belonging only to owner with ID {int}")
+    public void the_response_should_contain_pets_belonging_only_to_owner_with_id(Integer expectedOwnerId) {
+        List<Map<String, Object>> pets = response.jsonPath().getList("");
+        Assertions.assertFalse(pets.isEmpty(), "Pets list should not be empty");
+
+        for (Map<String, Object> pet : pets) {
+            Map<String, Object> owner = (Map<String, Object>) pet.get("owner");
+            Assertions.assertNotNull(owner, "Pet owner should not be null");
+            Integer actualOwnerId = (Integer) owner.get("id");
+            Assertions.assertEquals(expectedOwnerId, actualOwnerId, "Pet owner ID mismatch");
+        }
+    }
+
+    @Then("each pet should have a valid ID, name, birth date, and pet type")
+    public void each_pet_should_have_valid_fields() {
+        List<Map<String, Object>> pets = response.jsonPath().getList("");
+        for (Map<String, Object> pet : pets) {
+            Assertions.assertTrue(pet.containsKey("id") && pet.get("id") instanceof Integer,
+                    "Pet ID is missing or invalid");
+            Assertions.assertTrue(pet.containsKey("name") && pet.get("name") instanceof String && !((String) pet.get("name")).isEmpty(),
+                    "Pet name is missing or empty");
+            Assertions.assertTrue(pet.containsKey("birthDate") && pet.get("birthDate") instanceof String && !((String) pet.get("birthDate")).isEmpty(),
+                    "Pet birth date is missing or empty");
+            Assertions.assertTrue(pet.containsKey("type") && pet.get("type") instanceof Map,
+                    "Pet type is missing or invalid");
+
+            Map<String, Object> type = (Map<String, Object>) pet.get("type");
+            Assertions.assertTrue(type.containsKey("name") && type.get("name") instanceof String && !((String) type.get("name")).isEmpty(),
+                    "Pet type name is missing or empty");
+        }
     }
 }
