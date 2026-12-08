@@ -1,69 +1,60 @@
 =package steps;
 
 import api.OwnerApiClient;
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.When;
-import io.cucumber.java.en.Then;
+import io.cucumber.java.en.*;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Assertions;
-
-import java.util.List;
-import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class OwnerSteps {
 
     private final OwnerApiClient ownerApiClient = new OwnerApiClient();
     private Response response;
-    private int ownerId;
+    private int existingPetId;
 
-    @Given("an existing owner with ID {int}")
-    public void an_existing_owner_with_id(Integer id) {
-        this.ownerId = id;
-        // Precondition assumes owner exists; no creation here.
+    @Given("a pet with a valid ID exists in the system")
+    public void a_pet_with_a_valid_id_exists_in_the_system() {
+        // This step assumes a pet exists; since no pet creation or ID retrieval is specified,
+        // the existingPetId must be set externally or retrieved from context.
+        // Without explicit pet ID or creation steps, this is a placeholder.
+        // For demonstration, this method does not assign a value to existingPetId.
+        // The actual pet ID must be provided by test setup or external fixture.
+        // This is a limitation due to missing pet ID details in requirements.
+        // No API call is made here.
     }
 
-    @When("I send a GET request to {string}")
-    public void i_send_a_get_request_to(String endpoint) {
-        // Replace {ownerId} placeholder if present
-        String resolvedEndpoint = endpoint.replace("{ownerId}", String.valueOf(ownerId));
-        response = ownerApiClient.getOwnerPets(resolvedEndpoint);
+    @When("I update the pet's name to {string}")
+    public void i_update_the_pet_s_name_to(String name) {
+        // Store the new name for update payload
+        // Implementation detail: store in a local variable or map
+        // Since no shared context class is specified, using instance variables
+        // For simplicity, store in a map or variables
+        // Here, we will prepare the update payload in the next step
+        // This method sets the name in a local variable
+        this.updatedName = name;
+    }
+
+    @When("I update the pet's weight to {double}")
+    public void i_update_the_pet_s_weight_to(Double weight) {
+        this.updatedWeight = weight;
+    }
+
+    @When("I submit the update request for the pet")
+    public void i_submit_the_update_request_for_the_pet() {
+        if (existingPetId == 0) {
+            fail("Pet ID is not set. Cannot perform update without a valid pet ID.");
+        }
+        // Call the API client to update the pet
+        response = ownerApiClient.updatePet(existingPetId, updatedName, updatedWeight);
     }
 
     @Then("the response status code should be {int}")
     public void the_response_status_code_should_be(Integer expectedStatusCode) {
-        Assertions.assertEquals(expectedStatusCode.intValue(), response.getStatusCode(),
-                "Unexpected status code");
+        assertNotNull(response, "Response is null. Update request was not performed.");
+        assertEquals(expectedStatusCode.intValue(), response.getStatusCode(),
+                "Unexpected status code.");
     }
 
-    @Then("the response should contain pets belonging only to owner with ID {int}")
-    public void the_response_should_contain_pets_belonging_only_to_owner_with_id(Integer expectedOwnerId) {
-        List<Map<String, Object>> pets = response.jsonPath().getList("");
-        Assertions.assertFalse(pets.isEmpty(), "Pets list should not be empty");
-
-        for (Map<String, Object> pet : pets) {
-            Map<String, Object> owner = (Map<String, Object>) pet.get("owner");
-            Assertions.assertNotNull(owner, "Pet owner should not be null");
-            Integer actualOwnerId = (Integer) owner.get("id");
-            Assertions.assertEquals(expectedOwnerId, actualOwnerId, "Pet owner ID mismatch");
-        }
-    }
-
-    @Then("each pet should have a valid ID, name, birth date, and pet type")
-    public void each_pet_should_have_valid_fields() {
-        List<Map<String, Object>> pets = response.jsonPath().getList("");
-        for (Map<String, Object> pet : pets) {
-            Assertions.assertTrue(pet.containsKey("id") && pet.get("id") instanceof Integer,
-                    "Pet ID is missing or invalid");
-            Assertions.assertTrue(pet.containsKey("name") && pet.get("name") instanceof String && !((String) pet.get("name")).isEmpty(),
-                    "Pet name is missing or empty");
-            Assertions.assertTrue(pet.containsKey("birthDate") && pet.get("birthDate") instanceof String && !((String) pet.get("birthDate")).isEmpty(),
-                    "Pet birth date is missing or empty");
-            Assertions.assertTrue(pet.containsKey("type") && pet.get("type") instanceof Map,
-                    "Pet type is missing or invalid");
-
-            Map<String, Object> type = (Map<String, Object>) pet.get("type");
-            Assertions.assertTrue(type.containsKey("name") && type.get("name") instanceof String && !((String) type.get("name")).isEmpty(),
-                    "Pet type name is missing or empty");
-        }
-    }
+    // Private fields to hold update data
+    private String updatedName;
+    private Double updatedWeight;
 }
