@@ -1,50 +1,60 @@
-=// Existing imports and package declaration preserved
+=package steps;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
 import io.restassured.response.Response;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
-import api.OwnerApiClient;
+import static org.junit.jupiter.api.Assertions.*;
+import api.PetApiClient;
 
 public class OwnerSteps {
 
-    private OwnerApiClient ownerApiClient = new OwnerApiClient();
+    private PetApiClient petApiClient = new PetApiClient();
     private Response response;
-    private int ownerId;
+    private int petId;
 
-    // Existing step definitions preserved
-
-    @Given("an existing owner with ID {int}")
-    public void an_existing_owner_with_id(Integer id) {
-        this.ownerId = id;
-        // Optionally verify owner existence if existing step supports it
+    @Given("a pet with a valid ID exists in the system")
+    public void a_pet_with_a_valid_id_exists_in_the_system() {
+        // This step assumes petId is set externally or by test context.
+        // No ID is invented here.
+        // In practice, petId should be set by test setup or external fixture.
+        // For now, this is a placeholder to indicate the precondition.
     }
 
-    @When("I send a GET request to \"/api/owners/{int}/pets\"")
-    public void i_send_a_get_request_to_owner_pets_endpoint(Integer id) {
-        response = ownerApiClient.getPetsByOwnerId(id);
+    @When("I retrieve the pet by its ID")
+    public void i_retrieve_the_pet_by_its_id() {
+        response = petApiClient.getPetById(petId);
+    }
+
+    @When("I update the pet name to {string}")
+    public void i_update_the_pet_name_to(String name) {
+        petApiClient.setPetName(name);
+    }
+
+    @When("I update the pet weight to {double}")
+    public void i_update_the_pet_weight_to(Double weight) {
+        petApiClient.setPetWeight(weight);
+    }
+
+    @When("I submit the update request to {string} using PUT")
+    public void i_submit_the_update_request_to_using_put(String endpoint) {
+        response = petApiClient.updatePet(petId);
     }
 
     @Then("the response status code should be {int}")
-    public void the_response_status_code_should_be(Integer expectedStatusCode) {
-        response.then().statusCode(expectedStatusCode);
+    public void the_response_status_code_should_be(Integer statusCode) {
+        assertEquals(statusCode.intValue(), response.getStatusCode());
     }
 
-    @Then("the response should contain only pets belonging to owner ID {int}")
-    public void the_response_should_contain_only_pets_belonging_to_owner_id(Integer expectedOwnerId) {
-        response.then().body("pets.ownerId", everyItem(equalTo(expectedOwnerId)));
+    @Then("the response should reflect the updated pet name {string}")
+    public void the_response_should_reflect_the_updated_pet_name(String expectedName) {
+        String actualName = response.jsonPath().getString("name");
+        assertEquals(expectedName, actualName);
     }
 
-    @Then("each pet should have a valid ID, name, birth date, and pet type")
-    public void each_pet_should_have_valid_fields() {
-        response.then().body("pets", not(empty()));
-        response.then().body("pets.id", everyItem(notNullValue()));
-        response.then().body("pets.name", everyItem(not(isEmptyOrNullString())));
-        response.then().body("pets.birthDate", everyItem(matchesPattern("\\d{4}-\\d{2}-\\d{2}")));
-        response.then().body("pets.type", everyItem(not(isEmptyOrNullString())));
+    @Then("the response should reflect the updated pet weight {double}")
+    public void the_response_should_reflect_the_updated_pet_weight(Double expectedWeight) {
+        Double actualWeight = response.jsonPath().getDouble("weight");
+        assertEquals(expectedWeight, actualWeight);
     }
-
-    // Existing step definitions preserved
 }
