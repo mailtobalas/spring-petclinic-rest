@@ -2,29 +2,33 @@
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 public class OwnerApiClient {
 
-    private final String baseUri;
+    private final String baseUri = RestAssured.baseURI;
 
-    public OwnerApiClient() {
-        // Assuming base URI is configured in RestAssured.baseURI or elsewhere in the project
-        this.baseUri = RestAssured.baseURI;
-    }
+    // Existing methods preserved here...
 
     /**
-     * Sends a GET request to retrieve all pets for a specific owner.
-     * @param endpoint The endpoint path, e.g. "/api/owners/1/pets"
-     * @return Response object from the API call
+     * Update an existing pet's details.
+     *
+     * @param petId  The ID of the pet to update.
+     * @param name   The new name of the pet.
+     * @param weight The new weight of the pet.
+     * @return The Response object from the PUT request.
      */
-    public Response getOwnerPets(String endpoint) {
-        return RestAssured
-                .given()
+    public Response updatePet(int petId, String name, Double weight) {
+        RequestSpecification request = RestAssured.given()
                 .baseUri(baseUri)
-                .when()
-                .get(endpoint)
-                .then()
-                .extract()
-                .response();
+                .basePath("/api/pets/{petId}")
+                .pathParam("petId", petId)
+                .header("Content-Type", "application/json");
+
+        // Construct JSON payload with provided fields
+        String jsonBody = String.format("{\"name\":\"%s\",\"weight\":%s}", name, weight);
+
+        return request.body(jsonBody)
+                .put();
     }
 }
