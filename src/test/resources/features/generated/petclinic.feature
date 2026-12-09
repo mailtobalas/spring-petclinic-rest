@@ -1,10 +1,13 @@
 Feature: Pet Management
 
-  # Existing scenarios preserved above this line
+  # Existing scenarios preserved above this point
 
-  Scenario: Retrieve All Pets for a Specific Owner
-    Given an existing owner with ID 1
-    When I send a GET request to "/api/owners/1/pets"
+  Scenario: Verify updating an existing pet's details
+    Given a pet with a valid ID exists in the system
+    When I retrieve the pet using its ID
+    And I update the pet name to "Tommy"
+    And I update the pet weight to 12.5
+    And I submit the update request to the pet API
     Then the response status code should be 200
-    And the response should contain pets belonging only to owner ID 1
-    And each pet should have a valid ID, name, birth date, and pet type
+    And the response should reflect the updated pet name "Tommy"
+    And the response should reflect the updated pet weight 12.5
